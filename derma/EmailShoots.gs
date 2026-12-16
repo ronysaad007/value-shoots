@@ -99,7 +99,7 @@ function esRequest(log, msg, tid) {
   // rep = the sender, matched to the names already used in the sheet
   const reps = [...new Set(vals.slice(1).map(r => String(r[6] || '').trim()).filter(Boolean))];
   const first = nm(esName(msg.from).split(/\s+/)[0]);
-  const rep = (f.rep && (reps.find(r => nm(r) === nm(f.rep)) || f.rep)) || reps.find(r => nm(r.split(/\s+/)[0]) === first) || esName(msg.from);
+  const rep = (f.rep && (reps.find(r => nm(r) === nm(f.rep)) || reps.find(r => nm(r.split(/\s+/)[0]) === nm(f.rep.split(/\s+/)[0])) || f.rep)) || reps.find(r => nm(r.split(/\s+/)[0]) === first) || esName(msg.from);
   const em = esEm(f.em), prod = esProd(f.prod), time = f.time ? waTime(f.time) : '';
   // next VA id
   const nums = vals.slice(-15).map(r => { const m = /^VA\.?(\d+)$/i.exec(String(r[0]).trim()); return m ? +m[1] : 0; });
@@ -181,7 +181,8 @@ function waFields(txt){
   const re=new RegExp("(^|[\\s\\n•\\-–|،,])("+alts.map(a=>a[1].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\s*[:：\\-–=]\\s*","gi");
   const hits=[]; let m; while((m=re.exec(txt))){ const lab=m[2].toLowerCase(); const k=(alts.find(a=>a[1].toLowerCase()===lab)||[])[0]; hits.push({k,start:m.index+m[1].length,vs:re.lastIndex}); }
   const out={};
-  hits.forEach((h,i)=>{ const end=i+1<hits.length?hits[i+1].start:txt.length; const v=txt.slice(h.vs,end).replace(/\s+/g," ").replace(/^[\s,،.\-–•·▪]+|[\s,،.\-–•·▪]+$/g,"").replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,"").trim(); if(v&&!out[h.k]) out[h.k]=v; });
+  hits.forEach((h,i)=>{ const end=i+1<hits.length?hits[i+1].start:txt.length; const ls=txt.slice(h.vs,end).split("\n"); // a value is the rest of its own line (or the next line if the label stands alone), never the sentences after it
+    const v=(ls[0].trim()?ls[0]:(ls.slice(1).find(x=>x.trim())||"")).replace(/\s+/g," ").replace(/^[\s,،.\-–•·▪]+|[\s,،.\-–•·▪]+$/g,"").replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,"").trim(); if(v&&!out[h.k]) out[h.k]=v; });
   return out;
 }
 const WD={sunday:0,sun:0,monday:1,mon:1,tuesday:2,tue:2,tues:2,wednesday:3,wed:3,thursday:4,thu:4,thurs:4,friday:5,fri:5,saturday:6,sat:6,"الأحد":0,"الاحد":0,"الإثنين":1,"الاثنين":1,"الثلاثاء":2,"الأربعاء":3,"الاربعاء":3,"الخميس":4,"الجمعة":5,"الجمعه":5,"السبت":6};
